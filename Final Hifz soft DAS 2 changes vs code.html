@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education Management Portal</title>
+  <style>
+    :root{
+      --blue:#1459d9;
+      --blue-dark:#0d3f9b;
+      --yellow:#f7c948;
+      --yellow-dark:#e0ad1f;
+      --bg:#eef5ff;
+      --card:#ffffff;
+      --text:#1f2a37;
+      --muted:#6b7280;
+      --border:#d9e4ff;
+      --success:#168a3e;
+      --danger:#d92d20;
+      --shadow:0 18px 40px rgba(20,89,217,.12);
+      --radius:20px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:Arial, Helvetica, sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#f8fbff 100%);color:var(--text)}
+    body{min-height:100vh}
+
+    .hidden{display:none !important;}
+
+    .login-wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background:
+        radial-gradient(circle at top left, rgba(247,201,72,.25), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(20,89,217,.18), transparent 30%),
+        linear-gradient(180deg, #eaf2ff, #f8fbff);
+    }
+
+    .login-card{
+      width:100%;
+      max-width:430px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:28px;
+      padding:32px;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:20px;
+    }
+    .logo{
+      width:58px;height:58px;border-radius:18px;
+      background:linear-gradient(135deg,var(--blue),var(--yellow));
+      display:grid;place-items:center;
+      color:#fff;font-size:28px;font-weight:700;
+      box-shadow:0 10px 25px rgba(20,89,217,.25);
+    }
+    .brand h1{margin:0;font-size:22px;line-height:1.2;color:var(--blue-dark)}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .input, select, textarea{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid #d7e2fb;
+      border-radius:14px;
+      outline:none;
+      background:#fff;
+      color:var(--text);
+      transition:.2s;
+    }
+    .input:focus, select:focus, textarea:focus{
+      border-color:var(--blue);
+      box-shadow:0 0 0 4px rgba(20,89,217,.10);
+    }
+    label{display:block;margin:12px 0 7px;font-size:13px;font-weight:700;color:#334155}
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:14px;
+      font-weight:700;
+      transition:.2s;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      text-decoration:none;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--blue),#2d7bff);
+      color:#fff;
+      box-shadow:0 12px 20px rgba(20,89,217,.18);
+    }
+    .btn-yellow{
+      background:linear-gradient(135deg,var(--yellow),#ffd966);
+      color:#2d2d2d;
+      box-shadow:0 12px 20px rgba(247,201,72,.22);
+    }
+    .btn-danger{
+      background:linear-gradient(135deg,#d92d20,#f04438);
+      color:#fff;
+    }
+    .btn-ghost{
+      background:#f3f7ff;
+      color:var(--blue-dark);
+      border:1px solid var(--border);
+    }
+    .btn-sm{padding:9px 12px;border-radius:12px;font-size:13px}
+
+    .error{
+      color:var(--danger);
+      font-size:13px;
+      margin-top:10px;
+      min-height:18px;
+    }
+
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar{
+      background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+      color:#fff;
+      padding:16px 20px;
+      box-shadow:0 10px 24px rgba(13,63,155,.18);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .topbar-inner{
+      max-width:1400px;
+      margin:auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      flex-wrap:wrap;
+    }
+    .topbar h2{margin:0;font-size:20px}
+    .nav{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .nav button{
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.15);
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .nav button.active{
+      background:var(--yellow);
+      color:#1f2a37;
+    }
+
+    .content{
+      max-width:1400px;
+      width:100%;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:18px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+
+    .summary{
+      grid-column:span 3;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      background:linear-gradient(135deg,#ffffff, #f5f9ff);
+    }
+    .summary h3{margin:0 0 5px;font-size:14px;color:var(--muted);font-weight:700}
+    .summary .value{font-size:30px;font-weight:800;color:var(--blue-dark)}
+    .summary .icon{
+      width:54px;height:54px;border-radius:16px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, rgba(20,89,217,.12), rgba(247,201,72,.22));
+      color:var(--blue-dark);
+      font-size:24px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .section-title h3{
+      margin:0;
+      font-size:18px;
+      color:var(--blue-dark);
+    }
+    .section-title p{margin:0;color:var(--muted);font-size:13px}
+
+    .students-panel{grid-column:span 7;}
+    .side-panel{grid-column:span 5;}
+    .full-panel{grid-column:span 12;}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+    .form-grid .full{grid-column:1 / -1}
+    textarea{min-height:88px;resize:vertical}
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid #e5eeff;
+      border-radius:16px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+      background:#fff;
+    }
+    th,td{
+      padding:12px 10px;
+      border-bottom:1px solid #edf2ff;
+      text-align:left;
+      font-size:13px;
+      vertical-align:top;
+    }
+    th{
+      background:#f5f8ff;
+      color:#334155;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:hover td{background:#fbfdff}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    }
+    .pill.success{background:#e8f8ef;color:var(--success)}
+    .pill.danger{background:#fdecec;color:var(--danger)}
+    .pill.blue{background:#e7efff;color:var(--blue-dark)}
+    .pill.yellow{background:#fff4cf;color:#916c00}
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .toolbar .input, .toolbar select{max-width:280px}
+
+    .small-note{color:var(--muted);font-size:12px;margin-top:8px}
+
+    .subject-list{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+    }
+    .check-item{
+      background:#f8fbff;
+      border:1px solid #dfe9ff;
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .profile-box{
+      background:linear-gradient(135deg,#f7fbff,#fffdf2);
+      border:1px solid #e5edff;
+      border-radius:18px;
+      padding:16px;
+    }
+    .profile-top{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:12px;
+    }
+    .avatar{
+      width:68px;height:68px;border-radius:18px;
+      background:linear-gradient(135deg,var(--blue),var(--yellow));
+      display:grid;place-items:center;
+      color:#fff;
+      font-size:28px;
+      font-weight:800;
+      flex-shrink:0;
+    }
+    .profile-top h4{margin:0;font-size:18px;color:var(--blue-dark)}
+    .profile-top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .result-card-wrap{
+      background:linear-gradient(180deg,#eef5ff,#ffffff);
+      padding:14px;
+      border-radius:18px;
+      border:1px dashed #cfe0ff;
+    }
+
+    /* A4 Portrait Result Card */
+    .result-card{
+      width:210mm;
+      min-height:297mm;
+      margin:auto;
+      background:#fff;
+      border:3px solid var(--blue-dark);
+      border-radius:0;
+      overflow:hidden;
+      box-shadow:0 20px 55px rgba(0,0,0,.10);
+      transform-origin:top center;
+    }
+    .rc-header{
+      background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+      color:#fff;
+      padding:18px 20px 16px;
+      position:relative;
+    }
+    .rc-header::after{
+      content:"";
+      position:absolute;
+      inset:auto 0 0 0;
+      height:10px;
+      background:linear-gradient(90deg,var(--yellow),#ffc400,var(--yellow));
+    }
+    .rc-school{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:10px;
+    }
+    .rc-logo{
+      width:60px;height:60px;border-radius:16px;
+      background:linear-gradient(135deg,var(--yellow),#fff4ba);
+      color:var(--blue-dark);
+      display:grid;place-items:center;
+      font-size:26px;
+      font-weight:900;
+      flex-shrink:0;
+    }
+    .rc-school h1{
+      margin:0;
+      font-size:24px;
+      letter-spacing:.5px;
+    }
+    .rc-school .sub{
+      margin:4px 0 0;
+      font-size:12px;
+      opacity:.95;
+    }
+    .rc-title{
+      margin:8px 0 0;
+      text-align:center;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:1px;
+      background:rgba(255,255,255,.12);
+      padding:8px 12px;
+      border-radius:12px;
+    }
+
+    .rc-body{padding:18px 20px 20px}
+    .rc-info{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px 16px;
+      margin-bottom:14px;
+    }
+    .info-box{
+      border:1px solid #dce8ff;
+      border-radius:12px;
+      padding:9px 11px;
+      background:#fbfdff;
+      font-size:13px;
+    }
+    .info-box b{color:var(--blue-dark)}
+
+    .rc-table{
+      width:100%;
+      min-width:auto;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+    .rc-table th, .rc-table td{
+      border:1px solid #bfd1f4;
+      padding:9px 8px;
+      font-size:12px;
+      text-align:center;
+    }
+    .rc-table th{
+      background:linear-gradient(135deg,#e9f2ff,#fff6d8);
+      color:#20304f;
+      position:static;
+    }
+
+    .rc-summary{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+    .sum-box{
+      border:1px solid #d9e5ff;
+      border-radius:14px;
+      padding:12px;
+      text-align:center;
+      background:linear-gradient(180deg,#fff,#f9fbff);
+    }
+    .sum-box .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .sum-box .num{font-size:20px;font-weight:900;color:var(--blue-dark)}
+
+    .rc-remarks{
+      margin-top:14px;
+      border:1px dashed #c9d8ff;
+      border-radius:14px;
+      padding:12px;
+      background:#fffdf4;
+      font-size:13px;
+      line-height:1.7;
+    }
+    .rc-footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:16px;
+      margin-top:18px;
+      padding-top:18px;
+      border-top:2px solid #d7e5ff;
+      font-size:13px;
+    }
+    .sign{
+      width:30%;
+      text-align:center;
+    }
+    .sign .line{
+      margin-top:38px;
+      border-top:1px solid #2f3e58;
+      padding-top:6px;
+      font-weight:700;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .footer-bar{
+      color:var(--muted);
+      text-align:center;
+      font-size:12px;
+      padding:22px 10px 30px;
+    }
+
+    .subject-inputs{
+      display:grid;
+      grid-template-columns:2fr 1fr 1fr auto;
+      gap:10px;
+      align-items:end;
+      margin-bottom:10px;
+    }
+
+    .tag-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .tag{
+      background:#eef5ff;
+      color:var(--blue-dark);
+      border:1px solid #d9e4ff;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .empty-state{
+      text-align:center;
+      padding:24px;
+      color:var(--muted);
+    }
+
+    @media (max-width: 1200px){
+      .summary{grid-column:span 6;}
+      .students-panel,.side-panel{grid-column:span 12;}
+    }
+
+    @media (max-width: 760px){
+      .summary{grid-column:span 12;}
+      .form-grid,.subject-list,.rc-info,.rc-summary,.subject-inputs{grid-template-columns:1fr;}
+      .rc-footer{flex-direction:column;align-items:stretch}
+      .sign{width:100%}
+      .result-card{width:100%;transform:none}
+      .content{padding:14px}
+    }
+
+    @media print{
+      body{background:#fff}
+      .topbar, .footer-bar, .no-print, .hidden-print{display:none !important;}
+      .content{padding:0;max-width:none}
+      .card, .result-card-wrap{box-shadow:none;border:none;padding:0;margin:0}
+      .result-card{
+        width:210mm !important;
+        min-height:297mm !important;
+        margin:0 !important;
+        transform:none !important;
+        border:none !important;
+        box-shadow:none !important;
+        page-break-after:always;
+      }
+      @page{
+        size:A4 portrait;
+        margin:0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginPage" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="logo">E</div>
+        <div>
+          <h1>Hifz DAS Portal </Portal></h1>
+          <p>Student records, subject assignment, and A4 result card generator</p>
+        </div>
+      </div>
+
+      <h2 style="margin:0 0 10px;color:var(--blue-dark)">Login</h2>
+      <p style="margin:0 0 18px;color:var(--muted);font-size:14px">Use the admin credentials below to enter the system.</p>
+
+      <label>Username</label>
+      <input id="loginUsername" class="input" type="text" placeholder="m.faisal786@cce.com" />
+
+      <label>Password</label>
+      <input id="loginPassword" class="input" type="password" placeholder="faisal786" />
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-primary" id="loginBtn">Login</button>
+        <button class="btn btn-ghost" id="fillDemoBtn">Demo Login</button>
+      </div>
+
+      <div class="error" id="loginError"></div>
+
+      <div class="small-note">
+        Default login: <b>m.faisal786@cce.com</b> / <b>faisal786</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appPage" class="app hidden">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <h2>Hifz DAS Portal</h2>
+          <div style="font-size:12px;opacity:.92">Blue and Yellow school ERP with portrait A4 result card</div>
+        </div>
+        <div class="nav no-print">
+          <button class="active" data-target="dashboardSection">Dashboard</button>
+          <button data-target="studentsSection">Students</button>
+          <button data-target="subjectSection">Subject Assigning</button>
+          <button data-target="resultSection">Result Card</button>
+          <button id="logoutBtn" class="btn-yellow" style="border-radius:999px">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section id="dashboardSection" class="page-section">
+        <div class="grid">
+          <div class="card summary">
+            <div>
+              <h3>Total Students</h3>
+              <div class="value" id="totalStudents">0</div>
+            </div>
+            <div class="icon">👨‍🎓</div>
+          </div>
+
+          <div class="card summary">
+            <div>
+              <h3>Assigned Subjects</h3>
+              <div class="value" id="totalAssignedSubjects">0</div>
+            </div>
+            <div class="icon">📚</div>
+          </div>
+
+          <div class="card summary">
+            <div>
+              <h3>Pass Students</h3>
+              <div class="value" id="passStudents">0</div>
+            </div>
+            <div class="icon">✅</div>
+          </div>
+
+          <div class="card summary">
+            <div>
+              <h3>Fail Students</h3>
+              <div class="value" id="failStudents">0</div>
+            </div>
+            <div class="icon">⚠️</div>
+          </div>
+
+          <div class="card full-panel">
+            <div class="section-title">
+              <div>
+                <h3>Welcome to the Portal</h3>
+                <p>Manage students, assign subjects, and generate print-ready result cards.</p>
+              </div>
+            </div>
+
+            <div class="tag-row">
+              <span class="tag">Login Page</span>
+              <span class="tag">Student Dashboard</span>
+              <span class="tag">Records Database</span>
+              <span class="tag">Subject Assigning</span>
+              <span class="tag">A4 Portrait Result Card</span>
+              <span class="tag">Multi-Student System</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section id="studentsSection" class="page-section hidden">
+        <div class="grid">
+          <div class="card students-panel">
+            <div class="section-title">
+              <div>
+                <h3>Student Records Database</h3>
+                <p>Add, edit, delete, search, and manage multiple students.</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <input id="studentSearch" class="input" placeholder="Search by name, roll no, admission ID..." />
+              <button class="btn btn-ghost btn-sm" id="clearSearchBtn">Clear</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Admission ID</th>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Father Name</th>
+                    <th>Class/Section</th>
+                    <th>Subjects</th>
+                    <th>Result</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card side-panel">
+            <div class="section-title">
+              <div>
+                <h3 id="formTitle">Add Student</h3>
+                <p>Student details and subject marks entry</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label>Admission ID</label>
+                <input id="admissionId" class="input" placeholder="ADM-1001" />
+              </div>
+              <div>
+                <label>Roll No</label>
+                <input id="rollNo" class="input" placeholder="R-01" />
+              </div>
+              <div>
+                <label>Student Name</label>
+                <input id="studentName" class="input" placeholder="Student Name" />
+              </div>
+              <div>
+                <label>Father Name</label>
+                <input id="fatherName" class="input" placeholder="Father Name" />
+              </div>
+              <div>
+                <label>Class</label>
+                <input id="className" class="input" placeholder="Class" />
+              </div>
+              <div>
+                <label>Section</label>
+                <input id="section" class="input" placeholder="Section" />
+              </div>
+              <div>
+                <label>Date of Birth</label>
+                <input id="dob" class="input" type="date" />
+              </div>
+              <div>
+                <label>Gender</label>
+                <select id="gender" class="input">
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label>Contact</label>
+                <input id="contact" class="input" placeholder="03xx-xxxxxxx" />
+              </div>
+              <div>
+                <label>Attendance</label>
+                <input id="attendance" class="input" placeholder="95%" />
+              </div>
+              <div class="full">
+                <label>Address</label>
+                <textarea id="address" class="input" placeholder="Student address..."></textarea>
+              </div>
+              <div class="full">
+                <label>Teacher Remarks</label>
+                <textarea id="teacherRemarks" class="input" placeholder="Remarks for result card..."></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:16px">
+              <div class="section-title" style="margin-bottom:8px">
+                <div>
+                  <h3 style="font-size:15px">Subject Marks</h3>
+                  <p>Each subject can have different total marks and obtained marks.</p>
+                </div>
+              </div>
+
+              <div id="marksContainer"></div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+                <button class="btn btn-yellow btn-sm" id="addSubjectRowBtn">+ Add Subject Row</button>
+                <button class="btn btn-primary btn-sm" id="saveStudentBtn">Save Student</button>
+                <button class="btn btn-ghost btn-sm" id="resetFormBtn">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBJECT ASSIGNING -->
+      <section id="subjectSection" class="page-section hidden">
+        <div class="grid">
+          <div class="card students-panel">
+            <div class="section-title">
+              <div>
+                <h3>Subject Assigning</h3>
+                <p>Search a student and assign compulsory subjects.</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <input id="assignSearch" class="input" placeholder="Search student by Admission ID / Roll No / Name / Class / Section" />
+              <select id="assignStudentSelect" class="input"></select>
+            </div>
+
+            <div class="profile-box" id="studentProfileBox">
+              <div class="empty-state">Select a student to view the profile card and assign subjects.</div>
+            </div>
+          </div>
+
+          <div class="card side-panel">
+            <div class="section-title">
+              <div>
+                <h3>Compulsory Subjects</h3>
+                <p>Choose subjects and assign them to the selected student.</p>
+              </div>
+            </div>
+
+            <div class="subject-list" id="subjectChecklist"></div>
+
+            <div style="margin-top:16px">
+              <button class="btn btn-primary" id="assignSubjectsBtn">Assign Subjects</button>
+              <div class="small-note">Default total marks for assigned subjects: 100 each.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT CARD -->
+      <section id="resultSection" class="page-section hidden">
+        <div class="grid">
+          <div class="card full-panel no-print">
+            <div class="section-title">
+              <div>
+                <h3>Student Result Card Generator</h3>
+                <p>Generate a portrait A4 result card in blue and yellow theme.</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <select id="resultStudentSelect" class="input"></select>
+              <button class="btn btn-primary" id="generateResultBtn">Generate Result Card</button>
+              <button class="btn btn-yellow" id="printBtn">Print A4</button>
+              <button class="btn btn-ghost" id="downloadCsvBtn">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="card full-panel result-card-wrap">
+            <div id="resultCard" class="result-card">
+              <div class="empty-state">Select a student and click “Generate Result Card”.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-bar">
+      Hifz DAS Portal — HTML, CSS & JavaScript
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      users: "eduportal_users",
+      students: "eduportal_students",
+      session: "eduportal_session"
+    };
+
+    const compulsorySubjects = [
+      "Tajweed",
+      "Memory",
+      "Morality",
+      "Target"
+    ];
+
+    let students = [];
+    let currentEditId = null;
+    let selectedStudentId = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function initDefaults() {
+      if (!localStorage.getItem(STORAGE_KEYS.users)) {
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify([
+          { username: "m.faisal786@cce.com", password: "faisal786", role: "Admin" }
+        ]));
+      }
+
+      if (!localStorage.getItem(STORAGE_KEYS.students)) {
+        const demoStudents = [
+          {
+            id: crypto.randomUUID(),
+            admissionId: "ADM-1001",
+            rollNo: "7A-01",
+            name: "Ali Khan",
+            fatherName: "Imran Khan",
+            className: "7",
+            section: "A",
+            dob: "2012-03-12",
+            gender: "Male",
+            contact: "03001234567",
+            address: "Karachi, Pakistan",
+            attendance: "95%",
+            teacherRemarks: "Excellent performance. Keep improving.",
+            assignedSubjects: ["Tajweed", "Memory", "Morality", "Target"],
+            subjects: [
+              { name: "Tajweed", total: 100, obtained: 88 },
+              { name: "Memory", total: 100, obtained: 92 },
+              { name: "Morality", total: 100, obtained: 85 },
+              { name: "Target", total: 100, obtained: 90 }
+            ]
+          },
+          {
+            id: crypto.randomUUID(),
+            admissionId: "ADM-1002",
+            rollNo: "7A-02",
+            name: "Ayesha Noor",
+            fatherName: "Saeed Ahmad",
+            className: "7",
+            section: "A",
+            dob: "2012-08-24",
+            gender: "Female",
+            contact: "03111222333",
+            address: "Karachi, Pakistan",
+            attendance: "91%",
+            teacherRemarks: "Good work, but improve in Memory.",
+            assignedSubjects: ["Tajweed", "Memory", "Morality", "Target"],
+            subjects: [
+              { name: "Tajweed", total: 100, obtained: 78 },
+              { name: "Memory", total: 100, obtained: 67 },
+              { name: "Morality", total: 100, obtained: 82 },
+              { name: "Target", total: 100, obtained: 74 }
+            ]
+          }
+        ];
+        localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(demoStudents));
+      }
+    }
+
+    function loadStudents() {
+      students = JSON.parse(localStorage.getItem(STORAGE_KEYS.students) || "[]");
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(students));
+      refreshAll();
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]");
+    }
+
+    function isLoggedIn() {
+      return !!localStorage.getItem(STORAGE_KEYS.session);
+    }
+
+    function setSession(user) {
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(user));
+      showApp();
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      showLogin();
+    }
+
+    function showLogin() {
+      el("loginPage").classList.remove("hidden");
+      el("appPage").classList.add("hidden");
+    }
+
+    function showApp() {
+      el("loginPage").classList.add("hidden");
+      el("appPage").classList.remove("hidden");
+      showSection("dashboardSection");
+      refreshAll();
+    }
+
+    function showSection(sectionId) {
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.add("hidden"));
+      el(sectionId).classList.remove("hidden");
+
+      document.querySelectorAll(".nav button[data-target]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === sectionId);
+      });
+    }
+
+    function initials(name) {
+      return (name || "S").split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+    }
+
+    function calculateResult(student) {
+      const subjects = student.subjects || [];
+      const totalMarks = subjects.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      const obtainedMarks = subjects.reduce((sum, s) => sum + Number(s.obtained || 0), 0);
+      const percentage = totalMarks ? (obtainedMarks / totalMarks) * 100 : 0;
+
+      const failedSubject = subjects.some(s => {
+        const total = Number(s.total || 0);
+        const obtained = Number(s.obtained || 0);
+        const passMark = Math.ceil(total * 0.33);
+        return obtained < passMark;
+      });
+
+      let grade = "F";
+      if (!failedSubject) {
+        if (percentage >= 90) grade = "A+";
+        else if (percentage >= 80) grade = "A";
+        else if (percentage >= 70) grade = "B";
+        else if (percentage >= 60) grade = "C";
+        else if (percentage >= 50) grade = "D";
+        else grade = "F";
+      }
+
+      const status = failedSubject ? "Fail" : "Pass";
+
+      return {
+        totalMarks,
+        obtainedMarks,
+        percentage,
+        grade,
+        status
+      };
+    }
+
+    function refreshAll() {
+      renderDashboard();
+      renderStudentsTable();
+      renderStudentSelects();
+      renderSubjectChecklist();
+      renderMarksRows();
+      renderProfileBox();
+      renderResultCard();
+    }
+
+    function renderDashboard() {
+      el("totalStudents").textContent = students.length;
+      const assigned = students.reduce((sum, s) => sum + (s.assignedSubjects ? s.assignedSubjects.length : 0), 0);
+      el("totalAssignedSubjects").textContent = assigned;
+
+      let pass = 0, fail = 0;
+      students.forEach(s => {
+        const result = calculateResult(s);
+        if (s.subjects && s.subjects.length) {
+          if (result.status === "Pass") pass++;
+          else fail++;
+        }
+      });
+      el("passStudents").textContent = pass;
+      el("failStudents").textContent = fail;
+    }
+
+    function renderStudentsTable() {
+      const search = (el("studentSearch").value || "").toLowerCase().trim();
+      const tbody = el("studentsTable");
+      const filtered = students.filter(s => {
+        const text = [
+          s.admissionId, s.rollNo, s.name, s.fatherName,
+          s.className, s.section
+        ].join(" ").toLowerCase();
+        return text.includes(search);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">No students found.</div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const result = calculateResult(s);
+        const subjectsCount = (s.subjects || []).length;
+        const resultPill = subjectsCount
+          ? `<span class="pill ${result.status === "Pass" ? "success" : "danger"}">${result.status}</span>`
+          : `<span class="pill yellow">No Result</span>`;
+
+        return `
+          <tr>
+            <td>${s.admissionId}</td>
+            <td>${s.rollNo}</td>
+            <td>${s.name}</td>
+            <td>${s.fatherName}</td>
+            <td>${s.className} / ${s.section}</td>
+            <td>${subjectsCount}</td>
+            <td>${resultPill}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-ghost btn-sm" onclick="editStudent('${s.id}')">Edit</button>
+                <button class="btn btn-yellow btn-sm" onclick="selectForAssign('${s.id}')">Assign</button>
+                <button class="btn btn-primary btn-sm" onclick="selectForResult('${s.id}')">Result</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderStudentSelects() {
+      const options = students.map(s => `<option value="${s.id}">${s.name} — ${s.admissionId}</option>`).join("");
+      el("assignStudentSelect").innerHTML = `<option value="">Select student...</option>${options}`;
+      el("resultStudentSelect").innerHTML = `<option value="">Select student...</option>${options}`;
+
+      if (selectedStudentId && students.some(s => s.id === selectedStudentId)) {
+        el("assignStudentSelect").value = selectedStudentId;
+        el("resultStudentSelect").value = selectedStudentId;
+      }
+    }
+
+    function renderSubjectChecklist() {
+      const wrap = el("subjectChecklist");
+      wrap.innerHTML = compulsorySubjects.map(sub => `
+        <label class="check-item">
+          <input type="checkbox" class="subject-check" value="${sub}" checked />
+          <span><b>${sub}</b></span>
+        </label>
+      `).join("");
+    }
+
+    function renderMarksRows(subjects = null) {
+      const container = el("marksContainer");
+      const rows = (subjects && subjects.length)
+        ? subjects
+        : [{ name: "", total: 100, obtained: 0 }];
+
+      container.innerHTML = rows.map((row, index) => `
+        <div class="subject-inputs mark-row">
+          <div>
+            <label>Subject Name</label>
+            <input class="input subject-name" value="${row.name || ""}" placeholder="e.g. English" />
+          </div>
+          <div>
+            <label>Total Marks</label>
+            <input class="input subject-total" type="number" min="0" value="${row.total ?? 100}" />
+          </div>
+          <div>
+            <label>Obtained Marks</label>
+            <input class="input subject-obtained" type="number" min="0" value="${row.obtained ?? 0}" />
+          </div>
+          <div>
+            <button class="btn btn-danger btn-sm remove-row-btn" type="button">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".remove-row-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const rows = [...document.querySelectorAll(".mark-row")];
+          if (rows.length === 1) {
+            rows[0].querySelector(".subject-name").value = "";
+            rows[0].querySelector(".subject-total").value = 100;
+            rows[0].querySelector(".subject-obtained").value = 0;
+            return;
+          }
+          btn.closest(".mark-row").remove();
+        });
+      });
+    }
+
+    function collectMarks() {
+      const rows = [...document.querySelectorAll(".mark-row")];
+      return rows
+        .map(row => ({
+          name: row.querySelector(".subject-name").value.trim(),
+          total: Number(row.querySelector(".subject-total").value || 0),
+          obtained: Number(row.querySelector(".subject-obtained").value || 0)
+        }))
+        .filter(s => s.name);
+    }
+
+    function resetStudentForm() {
+      currentEditId = null;
+      el("formTitle").textContent = "Add Student";
+      ["admissionId","rollNo","studentName","fatherName","className","section","dob","contact","attendance","address","teacherRemarks"].forEach(id => el(id).value = "");
+      el("gender").value = "Male";
+      renderMarksRows();
+    }
+
+    function fillStudentForm(student) {
+      currentEditId = student.id;
+      el("formTitle").textContent = "Edit Student";
+      el("admissionId").value = student.admissionId || "";
+      el("rollNo").value = student.rollNo || "";
+      el("studentName").value = student.name || "";
+      el("fatherName").value = student.fatherName || "";
+      el("className").value = student.className || "";
+      el("section").value = student.section || "";
+      el("dob").value = student.dob || "";
+      el("gender").value = student.gender || "Male";
+      el("contact").value = student.contact || "";
+      el("attendance").value = student.attendance || "";
+      el("address").value = student.address || "";
+      el("teacherRemarks").value = student.teacherRemarks || "";
+      renderMarksRows(student.subjects || []);
+    }
+
+    function editStudent(id) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      showSection("studentsSection");
+      fillStudentForm(student);
+    }
+
+    function deleteStudent(id) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      if (!confirm(`Delete student ${student.name}?`)) return;
+      students = students.filter(s => s.id !== id);
+      if (currentEditId === id) resetStudentForm();
+      saveStudents();
+    }
+
+    function saveStudent() {
+      const admissionId = el("admissionId").value.trim();
+      const rollNo = el("rollNo").value.trim();
+      const name = el("studentName").value.trim();
+      const fatherName = el("fatherName").value.trim();
+      const className = el("className").value.trim();
+      const section = el("section").value.trim();
+      const dob = el("dob").value;
+      const gender = el("gender").value;
+      const contact = el("contact").value.trim();
+      const attendance = el("attendance").value.trim();
+      const address = el("address").value.trim();
+      const teacherRemarks = el("teacherRemarks").value.trim();
+      const subjects = collectMarks();
+
+      if (!admissionId || !rollNo || !name || !fatherName || !className || !section) {
+        alert("Please fill all required fields.");
+        return;
+      }
+
+      if (!subjects.length) {
+        alert("Please add at least one subject with marks.");
+        return;
+      }
+
+      const duplicate = students.find(s =>
+        s.admissionId.toLowerCase() === admissionId.toLowerCase() &&
+        s.id !== currentEditId
+      );
+      if (duplicate) {
+        alert("Admission ID must be unique.");
+        return;
+      }
+
+      const payload = {
+        id: currentEditId || crypto.randomUUID(),
+        admissionId,
+        rollNo,
+        name,
+        fatherName,
+        className,
+        section,
+        dob,
+        gender,
+        contact,
+        address,
+        attendance,
+        teacherRemarks,
+        assignedSubjects: subjects.map(s => s.name),
+        subjects
+      };
+
+      if (currentEditId) {
+        students = students.map(s => s.id === currentEditId ? payload : s);
+      } else {
+        students.push(payload);
+      }
+
+      saveStudents();
+      resetStudentForm();
+      alert("Student record saved successfully.");
+    }
+
+    function selectForAssign(id) {
+      selectedStudentId = id;
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      showSection("subjectSection");
+      el("assignStudentSelect").value = id;
+      renderProfileBox();
+    }
+
+    function selectForResult(id) {
+      selectedStudentId = id;
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      showSection("resultSection");
+      el("resultStudentSelect").value = id;
+      renderResultCard();
+    }
+
+    function filterStudentOptions(inputValue) {
+      const text = (inputValue || "").toLowerCase().trim();
+      const select = el("assignStudentSelect");
+      const resultSelect = el("resultStudentSelect");
+
+      const fill = (target) => {
+        const opts = students.filter(s => {
+          const blob = [s.admissionId, s.rollNo, s.name, s.className, s.section].join(" ").toLowerCase();
+          return blob.includes(text);
+        });
+        target.innerHTML = `<option value="">Select student...</option>` + opts.map(s =>
+          `<option value="${s.id}">${s.name} — ${s.admissionId}</option>`
+        ).join("");
+      };
+
+      fill(select);
+      fill(resultSelect);
+
+      if (selectedStudentId) {
+        select.value = selectedStudentId;
+        resultSelect.value = selectedStudentId;
+      }
+    }
+
+    function renderProfileBox() {
+      const id = el("assignStudentSelect").value || selectedStudentId;
+      const box = el("studentProfileBox");
+      const student = students.find(s => s.id === id);
+      if (!student) {
+        box.innerHTML = `<div class="empty-state">Select a student to view the profile card and assign subjects.</div>`;
+        return;
+      }
+
+      const result = calculateResult(student);
+      const subj = student.subjects || [];
+
+      box.innerHTML = `
+        <div class="profile-top">
+          <div class="avatar">${initials(student.name)}</div>
+          <div>
+            <h4>${student.name}</h4>
+            <p>${student.fatherName}</p>
+          </div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="info-box"><b>Admission ID:</b> ${student.admissionId}</div>
+          <div class="info-box"><b>Roll No:</b> ${student.rollNo}</div>
+          <div class="info-box"><b>Class:</b> ${student.className}</div>
+          <div class="info-box"><b>Section:</b> ${student.section}</div>
+          <div class="info-box"><b>Subjects:</b> ${subj.length}</div>
+          <div class="info-box"><b>Result:</b> <span class="pill ${result.status === "Pass" ? "success" : "danger"}">${result.status}</span></div>
+        </div>
+
+        <div class="tag-row">
+          ${(student.assignedSubjects || []).map(s => `<span class="tag">${s}</span>`).join("") || '<span class="tag">No subjects assigned</span>'}
+        </div>
+      `;
+    }
+
+    function assignSubjects() {
+      const id = el("assignStudentSelect").value;
+      const student = students.find(s => s.id === id);
+      if (!student) {
+        alert("Please select a student.");
+        return;
+      }
+
+      const selected = [...document.querySelectorAll(".subject-check:checked")].map(x => x.value);
+      if (!selected.length) {
+        alert("Please select at least one subject.");
+        return;
+      }
+
+      student.assignedSubjects = selected;
+      if (!student.subjects || !student.subjects.length) {
+        student.subjects = selected.map(name => ({ name, total: 100, obtained: 0 }));
+      } else {
+        const existing = new Map(student.subjects.map(s => [s.name, s]));
+        student.subjects = selected.map(name => existing.get(name) || ({ name, total: 100, obtained: 0 }));
+      }
+
+      saveStudents();
+      selectedStudentId = id;
+      el("assignStudentSelect").value = id;
+      renderProfileBox();
+      alert("Subjects assigned successfully.");
+    }
+
+    function generateResultCard() {
+      const id = el("resultStudentSelect").value || selectedStudentId;
+      const student = students.find(s => s.id === id);
+      if (!student) {
+        el("resultCard").innerHTML = `<div class="empty-state">Select a student and click “Generate Result Card”.</div>`;
+        return;
+      }
+
+      const result = calculateResult(student);
+      const rows = (student.subjects || []).map((s, i) => {
+        const pass = Number(s.obtained || 0) >= Math.ceil(Number(s.total || 0) * 0.33);
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td style="text-align:left">${s.name}</td>
+            <td>${s.total}</td>
+            <td>${s.obtained}</td>
+            <td>${pass ? "Pass" : "Fail"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      el("resultCard").innerHTML = `
+        <div class="rc-header">
+          <div class="rc-school">
+            <div class="rc-logo">E</div>
+            <div>
+              <h1>Dar-e-Arqam School Main Campus</h1>
+              <div class="sub">Student Result Card — Portrait A4 Format</div>
+            </div>
+          </div>
+          <div class="rc-title">ANNUAL RESULT CARD</div>
+        </div>
+
+        <div class="rc-body">
+          <div class="rc-info">
+            <div class="info-box"><b>Student Name:</b> ${student.name}</div>
+            <div class="info-box"><b>Father Name:</b> ${student.fatherName}</div>
+            <div class="info-box"><b>Admission ID:</b> ${student.admissionId}</div>
+            <div class="info-box"><b>Roll No:</b> ${student.rollNo}</div>
+            <div class="info-box"><b>Class / Section:</b> ${student.className} / ${student.section}</div>
+            <div class="info-box"><b>Attendance:</b> ${student.attendance || "-"}</div>
+            <div class="info-box"><b>Date of Birth:</b> ${student.dob || "-"}</div>
+            <div class="info-box"><b>Gender:</b> ${student.gender || "-"}</div>
+          </div>
+
+          <table class="rc-table">
+            <thead>
+              <tr>
+                <th>Sr</th>
+                <th>Subject</th>
+                <th>Total Marks</th>
+                <th>Obtained Marks</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || `<tr><td colspan="5">No subjects available</td></tr>`}
+            </tbody>
+          </table>
+
+          <div class="rc-summary">
+            <div class="sum-box">
+              <div class="label">Total Marks</div>
+              <div class="num">${result.totalMarks}</div>
+            </div>
+            <div class="sum-box">
+              <div class="label">Obtained Marks</div>
+              <div class="num">${result.obtainedMarks}</div>
+            </div>
+            <div class="sum-box">
+              <div class="label">Percentage</div>
+              <div class="num">${result.percentage.toFixed(2)}%</div>
+            </div>
+            <div class="sum-box">
+              <div class="label">Grade</div>
+              <div class="num">${result.grade}</div>
+            </div>
+          </div>
+
+          <div class="rc-remarks">
+            <b>Result Status:</b> ${result.status}<br />
+            <b>Teacher Remarks:</b> ${student.teacherRemarks || "Good performance."}
+          </div>
+
+          <div class="rc-footer">
+            <div><b>Printed on:</b> ${new Date().toLocaleDateString()}</div>
+            <div class="sign">
+              <div class="line">Class Teacher</div>
+            </div>
+            <div class="sign">
+              <div class="line">Principal</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadCSV() {
+      const id = el("resultStudentSelect").value || selectedStudentId;
+      const student = students.find(s => s.id === id);
+      if (!student) {
+        alert("Select a student first.");
+        return;
+      }
+
+      const result = calculateResult(student);
+      const rows = [
+        ["Student Name", student.name],
+        ["Father Name", student.fatherName],
+        ["Admission ID", student.admissionId],
+        ["Roll No", student.rollNo],
+        ["Class/Section", `${student.className}/${student.section}`],
+        ["Total Marks", result.totalMarks],
+        ["Obtained Marks", result.obtainedMarks],
+        ["Percentage", result.percentage.toFixed(2) + "%"],
+        ["Grade", result.grade],
+        ["Status", result.status],
+        [],
+        ["Subject", "Total Marks", "Obtained Marks", "Status"]
+      ];
+
+      (student.subjects || []).forEach(s => {
+        const pass = Number(s.obtained || 0) >= Math.ceil(Number(s.total || 0) * 0.33);
+        rows.push([s.name, s.total, s.obtained, pass ? "Pass" : "Fail"]);
+      });
+
+      const csv = rows.map(r =>
+        r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")
+      ).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${student.admissionId}_result.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // EVENTS
+    el("loginBtn").addEventListener("click", () => {
+      const username = el("loginUsername").value.trim();
+      const password = el("loginPassword").value.trim();
+      const users = getUsers();
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (!user) {
+        el("loginError").textContent = "Invalid username or password.";
+        return;
+      }
+      el("loginError").textContent = "";
+      setSession(user);
+    });
+
+    el("fillDemoBtn").addEventListener("click", () => {
+      el("loginUsername").value = "m.faisal786@cce.com";
+      el("loginPassword").value = "faisal786";
+      el("loginError").textContent = "";
+    });
+
+    el("logoutBtn").addEventListener("click", () => {
+      clearSession();
+    });
+
+    document.querySelectorAll(".nav button[data-target]").forEach(btn => {
+      btn.addEventListener("click", () => showSection(btn.dataset.target));
+    });
+
+    el("studentSearch").addEventListener("input", renderStudentsTable);
+    el("clearSearchBtn").addEventListener("click", () => {
+      el("studentSearch").value = "";
+      renderStudentsTable();
+    });
+
+    el("saveStudentBtn").addEventListener("click", saveStudent);
+    el("resetFormBtn").addEventListener("click", resetStudentForm);
+    el("addSubjectRowBtn").addEventListener("click", () => {
+      const container = el("marksContainer");
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <div class="subject-inputs mark-row">
+          <div>
+            <label>Subject Name</label>
+            <input class="input subject-name" placeholder="e.g. English" />
+          </div>
+          <div>
+            <label>Total Marks</label>
+            <input class="input subject-total" type="number" min="0" value="100" />
+          </div>
+          <div>
+            <label>Obtained Marks</label>
+            <input class="input subject-obtained" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <button class="btn btn-danger btn-sm remove-row-btn" type="button">Remove</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(div.firstElementChild);
+      div.querySelector(".remove-row-btn").addEventListener("click", (e) => {
+        e.preventDefault();
+        const rows = [...document.querySelectorAll(".mark-row")];
+        if (rows.length === 1) {
+          rows[0].querySelector(".subject-name").value = "";
+          rows[0].querySelector(".subject-total").value = 100;
+          rows[0].querySelector(".subject-obtained").value = 0;
+          return;
+        }
+        div.firstElementChild.remove();
+      });
+    });
+
+    el("assignSearch").addEventListener("input", (e) => {
+      filterStudentOptions(e.target.value);
+      renderProfileBox();
+    });
+
+    el("assignStudentSelect").addEventListener("change", () => {
+      selectedStudentId = el("assignStudentSelect").value;
+      renderProfileBox();
+    });
+
+    el("assignSubjectsBtn").addEventListener("click", assignSubjects);
+
+    el("resultStudentSelect").addEventListener("change", () => {
+      selectedStudentId = el("resultStudentSelect").value;
+    });
+
+    el("generateResultBtn").addEventListener("click", generateResultCard);
+
+    el("printBtn").addEventListener("click", () => {
+      generateResultCard();
+      window.print();
+    });
+
+    el("downloadCsvBtn").addEventListener("click", downloadCSV);
+
+    // INIT
+    initDefaults();
+    loadStudents();
+
+    if (isLoggedIn()) showApp();
+    else showLogin();
+
+    // expose for buttons in table
+    window.editStudent = editStudent;
+    window.deleteStudent = deleteStudent;
+    window.selectForAssign = selectForAssign;
+    window.selectForResult = selectForResult;
+  </script>
+</body>
+</html>
